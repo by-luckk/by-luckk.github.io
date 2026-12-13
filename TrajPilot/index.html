@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrajPilot · 轨迹引导的端云协同机器人控制</title>
+<meta name="description" content="TrajPilot 研究项目。浏览 RoboDojo 和 RoboTwin 的 104 组成对视频，比较云端技能选择与端侧轨迹修正，下载本地推理代码和训练数据。">
+<meta name="author" content="Boyuan Chen, Xin Tong, Hao Chen">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="TrajPilot · Trajectory-Guided Robot Control Across Cloud and Edge">
+<meta property="og:image" content="https://by-luckk.github.io/TrajPilot/preview.jpg">
+<meta property="og:description" content="Explore 104 paired robot manipulation rollouts and inspect the planned trajectories.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="episodes.js"></script>
+<script defer src="plans.js"></script>
+<script defer src="chapters.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#abstract" data-en="Skip to abstract">跳到摘要</a>
+<header>
+ <div class="wrap nav-bar">
+  <a class="brand" href="#top"><img width="36" height="32" src="mark.svg" alt="">TrajPilot</a>
+  <nav id="nav">
+    <a href="#abstract" data-en="Abstract">摘要</a>
+    <a href="#demos" data-en="Demos">演示</a>
+    <a href="#method" data-en="Method">方法</a>
+    <a href="#results" data-en="Experiments">实验结果</a>
+    <a href="#resources" data-en="Resources">资源</a>
+  </nav>
+  <div class="nav-tools">
+   <button class="lang" type="button" id="lang"><i data-icon="globe"></i><span>EN</span></button>
+   <a class="report" href="https://github.com/by-luckk/by-luckk.github.io/tree/main/TrajPilot" target="_blank" rel="noopener"><span data-en="Website source">网页源码</span><i data-icon="out"></i></a>
+   <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="菜单 / Menu"><i data-icon="menu"></i></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <div class="intro">
+   <div class="sketch" aria-hidden="true">
+    <svg viewBox="0 0 1500 380" preserveAspectRatio="xMidYMid slice" fill="none">
+     <defs>
+      <linearGradient id="fade"><stop stop-color="#ff6523" stop-opacity=".15"/><stop offset=".6" stop-color="#fc5e1d" stop-opacity=".9"/><stop offset="1" stop-color="#ff6120"/></linearGradient>
+      <linearGradient id="fade2"><stop stop-color="#fc5e1d"/><stop offset="1" stop-color="#ff6523" stop-opacity=".22"/></linearGradient>
+     </defs>
+     <g stroke="#a8a8ab" stroke-width="1.5" stroke-dasharray="5 6" opacity=".68">
+      <path d="M-20 282C165 309 242 53 424 101"/>
+      <path d="M1086 237C1263 243 1312 14 1530 104"/>
+     </g>
+     <g stroke-width="2.2">
+      <path stroke="url(#fade)" d="M-20 310C76 297 131 233 209 187S331 163 372 94"/>
+      <path stroke="url(#fade2)" d="M1132 259C1206 262 1229 158 1303 130S1420 146 1530 68"/>
+     </g>
+     <g fill="white" stroke="#ff692b" stroke-width="2.4">
+      <circle cx="209" cy="187" r="5"/><circle cx="372" cy="94" r="8"/>
+      <circle cx="1303" cy="130" r="5"/>
+      <path d="M1124 251l16 16m0-16l-16 16" stroke-linecap="round" stroke-width="3.5"/>
+     </g>
+     <g stroke="#aaa" stroke-width="1.5"><path d="M417 94l14 14m0-14l-14 14"/><circle cx="1086" cy="237" r="5.5"/></g>
+    </svg>
+   </div>
+   <div class="hero-text">
+    <h1>Traj<span>Pilot</span></h1>
+    <h2 data-en="Trajectory-Guided Robot Control Across Cloud and Edge">轨迹引导的端云协同机器人控制</h2>
+    <p class="authors"><span>Boyuan Chen</span><b>·</b><span>Xin Tong</span><b>·</b><span>Hao Chen</span></p>
+    <div class="actions">
+     <button class="pill dark" id="watch"><i data-icon="play"></i><span data-en="Watch video">演示视频</span></button>
+     <a class="pill" href="#method"><i data-icon="route"></i><span data-en="Method">研究方法</span></a>
+     <a class="pill" href="#results"><i data-icon="list"></i><span data-en="Results">结果</span></a>
+     <a class="pill" href="#resources"><i data-icon="database"></i><span data-en="Data">数据</span></a>
+    </div>
+   </div>
+  </div>
+  <div class="wrap showcase">
+   <div id="slides" class="slides"></div>
+   <div class="deck">
+    <span class="camera"><i data-icon="camera"></i><span id="deck-caption"></span></span>
+    <div class="deck-controls">
+     <button id="prev" class="icon-btn" aria-label="上一组 / Previous"><i data-icon="left"></i></button>
+     <div class="dots" id="dots"></div>
+     <button id="next" class="icon-btn" aria-label="下一组 / Next"><i data-icon="right"></i></button>
+     <button id="toggle" class="icon-btn" aria-label="暂停 / Pause"></button>
+    </div>
+    <a class="all-link" href="#demos"><span data-en="All 104 pairs">全部 104 组对照</span><i data-icon="down"></i></a>
+   </div>
+  </div>
+ </section>
+ <section class="reading" id="abstract">
+  <h2 class="center"><span class="kicker">Abstract</span><span data-en="Which parts of a plan belong on the robot?">摘要</span></h2>
+  <p data-en="A cloud agent can identify the right object yet miss the grasp by a few centimeters. TrajPilot uses the initial view to fit a reference motion to a new scene. A local vocabulary and a visual classifier select the skill. When they disagree, the robot can ask a 4B language model once. The edge model then adjusts the poses around contact and generates a full two-arm trajectory.">云端智能体能够选对物体，但抓取位置偏差几厘米，就可能让整段规划失效。TrajPilot 用现场画面将参考轨迹对齐到当前场景。端侧先根据指令和首帧图像分别判断技能，意见不一致时再向云端 4B 模型询问一次。随后，端侧模型调整接触前后的位姿，生成完整的双臂动作。</p>
+  <p data-en="In 187 valid RoboTwin layouts, aligning the same retrieved demonstration raised task success from 55 to 96. In a separate bilingual evaluation, the robot queried the cloud in 67 of 195 layouts. An independent rerun left the gain over image-only routing uncertain. All results use simulation and familiar skills.">在 RoboTwin 的 187 个有效布局中，固定同一条检索示范，端侧对齐让成功数从 55 增至 96。在另一组 195 个双语测试布局中，系统只向云端询问了 67 次。与只看首图相比，按需询问在独立复跑中的收益仍有不确定性。所有结果均来自已知技能的仿真测试。</p>
+ </section>
+ <section class="band" id="demos">
+  <div class="wrap">
+   <div class="section-top">
+    <h2><span class="kicker">Demos</span><span data-en="Side-by-side rollouts">同场景执行对照</span></h2>
+    <a class="text-link" href="downloads/video-index.csv" download><i data-icon="download"></i><span data-en="Video index">录像索引</span></a>
+   </div>
+   <p class="lede" data-en="Select a pair to replay both runs on a shared timeline. The gallery includes every changed outcome from two alignment tests, plus selected grasp and placement studies. Use the full cohorts below for success rates.">点开一组录像，同步比较两次执行。这里收录了两组对齐实验中所有成败发生变化的样本，另选取抓取和放置案例。总体成功率见下方完整实验。</p>
+   <div class="gallery-tools">
+    <div id="filters" class="choices"></div>
+    <div class="select-box"><select id="task" aria-label="按任务筛选 / Task"></select><i data-icon="chev"></i></div>
+   </div>
+   <div id="gallery" class="gallery"></div>
+   <div class="pager"><span id="page-size" aria-live="polite"></span><div class="arrows">
+    <button class="circle" id="prevpage" aria-label="上一页 / Previous page"><i data-icon="left"></i></button>
+    <span id="page"></span>
+    <button class="circle" id="nextpage" aria-label="下一页 / Next page"><i data-icon="right"></i></button>
+   </div></div>
+  </div>
+ </section>
+ <section class="wrap main-section" id="method">
+  <h2><span class="kicker">Method</span><span data-en="From a command to a contact pose">从一句指令到接触位姿</span></h2>
+  <p class="lede" data-en="The optional cloud call selects a skill. The robot handles geometry and timing. The bilingual system uses a library of 2,012 demonstrations and a 2.25M-parameter action network, alongside a separate image classifier.">云端按需判断操作意图，端侧负责空间对齐和动作时序。双语实验采用 2,012 条示范和约 225 万参数的动作网络，首图分类器单独计算。</p>
+  <div class="flow">
+   <article><div><i data-icon="chat"></i><span>01</span></div>
+    <h3 data-en="Identify the skill">识别操作意图</h3><p data-en="Compare the local text and image predictions. Ask Qwen3.5-4B about the instruction only if they disagree.">比较本地词典与首图分类结果。两者有分歧时，将指令发给 Qwen3.5-4B 判断技能。</p>
+   </article>
+   <article><div><i data-icon="route"></i><span>02</span></div>
+    <h3 data-en="Find a reference motion">检索参考轨迹</h3><p data-en="Retrieve a motion for the selected skill. Keep arm roles, grasp and release events. An existing plan can supply a spatial prior.">按技能检索动作，保留左右臂分工、抓取和释放事件。已有规划可以提供稀疏位姿先验。</p>
+   </article>
+   <article><div><i data-icon="focus"></i><span>03</span></div>
+    <h3 data-en="Align at contact">对齐接触点</h3><p data-en="Match the current view to the demonstration around each event. Propagate position and orientation offsets into the surrounding motion.">比较当前画面和示范中的局部区域，估计各个事件的位置与朝向偏差，再调整接触前后的路径。</p>
+   </article>
+   <article><div><i data-icon="grip"></i><span>04</span></div>
+    <h3 data-en="Generate both arms’ actions">生成双臂动作</h3><p data-en="Each arm receives a position, quaternion and gripper opening per step. The simulator scores the whole episode.">逐步输出每只手的三维位置、四元数与夹爪开度，交给仿真执行器，并按整局任务判定成败。</p>
+   </article>
+  </div>
+  <div class="trace-box" id="trajectory">
+   <div class="trace-copy">
+    <div>
+     <h3 data-en="Where did the trajectory change?">哪一段轨迹发生了变化？</h3>
+     <p data-en="Drag the slider to compare planned end-effector positions in the tabletop plane. The video shows the aligned run near the end of the selected command. Only the more active arm is plotted.">拖动滑块，对比同一指令修正前后的末端计划位置。图中展示运动距离较长一侧的桌面投影，录像显示修正后这条指令结束前后的画面。</p>
+    </div>
+    <div class="select-box"><select id="trace-task" aria-label="选择轨迹 / Trajectory"></select><i data-icon="chev"></i></div>
+   </div>
+   <div class="trace-media">
+    <div class="frame twin"><video id="frame-video" muted playsinline preload="metadata"></video><span id="frame-time"></span></div>
+    <button class="text-link" id="trace-watch"><i data-icon="play"></i><span data-en="Compare full runs">查看完整对照录像</span></button>
+   </div>
+   <div class="plot">
+    <div class="plot-top"><span class="key"><b></b><span data-en="Reference">参考轨迹</span></span><span class="key modified"><b></b><span data-en="Aligned">修正轨迹</span></span><span id="trace-arm"></span></div>
+    <svg id="plot" viewBox="0 0 500 252" role="img" aria-label="双轨迹平面投影 / Trajectories in XY"></svg>
+    <div class="plot-ctrl"><button id="trace-play" aria-label="回放轨迹 / Play trajectory"><i data-icon="play"></i></button><output id="step"></output><input type="range" min="0" value="0" id="trace-step" aria-label="指令序号 / Command index"><output id="delta"></output></div>
+   </div>
+  </div>
+  <details class="training"><summary><span data-en="How the models were trained">训练数据与监督信号</span><i data-icon="chev"></i></summary>
+   <p data-en="The first correction networks used 480 demonstrations across six RoboDojo tasks, later expanded to 1,520 across 19. We perturbed the reference path with coherent offsets, depth errors and drift while keeping the expert actions as targets. We also collected simulation branches that deviated during execution.">早期修正网络从 RoboDojo 的 6 项任务、480 条示范起步，再扩充至 19 项任务、1,520 条示范。我们对参考轨迹加入连续偏移、深度误差和漂移，保留原始专家动作作为监督目标，并补充实际执行中出现偏差的仿真分支。</p>
+   <p data-en="For RoboTwin, local alignment training paired different demonstrations of the same skill, arm and phase. A separate post-training study used Cosmos Policy 2B with low-rank updates to score candidate trajectories. Its 5,933 recorded executions were split by layout into 4,698 training and 1,235 validation examples. Future observations served as training labels only.">在 RoboTwin 上，局部对齐模型从同一技能、同一手臂、同一阶段的不同示范中构造训练对。另一个实验用低秩适配对 Cosmos Policy 2B 做后训练，学习给候选轨迹评分。5,933 次执行按布局划分为 4,698 条训练样本和 1,235 条验证样本，真实未来观测只用作训练标签。</p>
+  </details>
+ </section>
+ <section class="band" id="results">
+  <div class="wrap">
+   <h2><span class="kicker">Experiments &amp; Results</span><span data-en="What improved task success?">实验与结果</span></h2>
+   <p class="lede" data-en="Each comparison matches layouts within RoboTwin clean or RoboDojo. Results count native episode successes. Development layouts, new seeds and reruns are reported separately.">RoboTwin clean 和 RoboDojo 分别按布局配对，以仿真器原生判定的整局成功数计分。开发布局、新种子和重复运行分开报告。</p>
+   <div class="choices" id="tabs"></div>
+   <div id="study" aria-live="polite"></div>
+   <div class="follow">
+    <div><span class="kicker">After grasping</span>
+    <h3 data-en="The same offset can spoil a new grasp">相同的补偿，可能让下一次放置失败</h3>
+    <p data-en="We held the regrasp commands fixed and repeated each placement three times. The pill bottle and bowl improved from 0/3 to 3/3. The mouse dropped from 2/3 to 0/3. Its pose in the gripper had shifted by roughly 20–28 mm since calibration.">固定重抓指令后，原放置和调整放置各重复三次。药瓶和碗都从 0/3 提高到 3/3，鼠标却从 2/3 降到 0/3。复跑时，鼠标相对夹爪的位置与原先相差约 20–28 毫米。</p>
+    <p data-en="These three selected cases motivate re-estimating the object pose after every lift. Across all 195 online trials, the intervention and the unchanged policy both scored 111.">这三个特选案例提示我们，每次提起后都应重新估计物体相对夹爪的位置。在完整的 195 局在线实验中，干预与不干预均成功 111 局。</p>
+    </div><div id="contact"></div>
+   </div>
+  </div>
+ </section>
+ <section id="resources" class="wrap main-section">
+  <h2><span class="kicker">Resources</span><span data-en="Videos and results">录像与实验数据</span></h2>
+  <div class="downloads" id="files"></div>
+ </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="31" height="29" alt="">TrajPilot</a><a target="_blank" rel="noopener" href="https://github.com/by-luckk/by-luckk.github.io/tree/main/TrajPilot"><span data-en="Website source">网页源码</span><i data-icon="out"></i></a><a href="#top"><span data-en="Back to top">回到顶部</span><i data-icon="up"></i></a></div></footer>
+<dialog id="player" aria-labelledby="player-title">
+ <div class="player-top"><div><div id="player-tag"></div><h2 id="player-title"></h2></div>
+ <button class="circle" id="close" aria-label="关闭 / Close"><i data-icon="x"></i></button></div>
+ <div id="stage"></div><div id="player-info"></div>
+</dialog>
+</body></html>

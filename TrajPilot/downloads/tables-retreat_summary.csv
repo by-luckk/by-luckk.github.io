@@ -1,0 +1,6 @@
+mode,method,task,n,active,equal,control,treatment,gain,loss,diff,lo,hi,equal_gain,equal_loss,changed_inactive,step_checks,mean_control,mean_treatment
+tip,direct,all,27,10,9,12,13,1,0,0.037037037037037035,0.0,0.1111111111111111,1,0,0,516,49.44444444444444,52.592592592592595
+tip,direct,stack_blocks,8,4,4,6,7,1,0,0.125,0.0,0.375,1,0,0,196,76.875,87.5
+tip,cosproj,all,27,10,0,13,12,0,1,-0.037037037037037035,-0.1111111111111111,0.0,0,0,0,522,52.22222222222222,49.074074074074076
+tip,cosproj,stack_blocks,8,4,0,6,6,0,0,0.0,0.0,0.0,0,0,0,202,76.875,76.875
+lift,direct,stack_blocks,8,4,4,6,7,1,0,0.125,0.0,0.375,1,0,0,206,76.875,87.5

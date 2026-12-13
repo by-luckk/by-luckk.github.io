@@ -1,0 +1,6 @@
+model,base,n,base_success,success,change,lo,hi,rescue,lost,task_sign_p,no_point_flips,rescued_cases,lost_cases,holm,family
+cuevector,caprgb384,100,20,17,-0.03,-0.08,0.01,1,4,0.5,0,place_a2b_right__35,beat_block_hammer__3 place_bread_basket__13 shake_bottle__27 shake_bottle__8,1.0,5
+cuering,cueringoff,100,20,19,-0.01,-0.06,0.04,3,4,1.0,0,handover_mic__16 place_a2b_right__35 place_bread_basket__13,move_pillbottle_pad__4 place_container_plate__9 place_object_basket__65 place_object_stand__7,1.0,5
+cuecross,cuecrossoff,100,18,21,0.03,-0.01,0.08,4,1,0.375,0,handover_mic__16 move_pillbottle_pad__4 place_a2b_right__35 place_container_plate__9,shake_bottle__27,1.0,5
+covermark,cover,100,22,23,0.01,-0.06,0.08,4,3,1.0,0,move_pillbottle_pad__23 move_pillbottle_pad__4 place_a2b_right__35 place_burger_fries__11,place_bread_basket__17 place_object_basket__34 place_object_basket__65,1.0,5
+cover2bmark,cover2b,100,20,22,0.02,-0.02,0.06,3,1,0.625,0,place_a2b_right__35 place_burger_fries__11 shake_bottle_horizontally__2,place_bread_basket__13,1.0,5
